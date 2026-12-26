@@ -1,6 +1,16 @@
-local S = minetest.get_translator("pipeworks")
+local S = core.get_translator("pipeworks")
+local fs_helpers = pipeworks.fs_helpers
+
 local voidname = "pipeworks:trashcan"
-minetest.register_node(voidname, {
+
+local formspec = table.concat({
+	fs_helpers.prepends(10.25, 8.5),
+	fs_helpers.node_label(voidname, S("Trash Can")),
+	fs_helpers.inv_list(4.625, 1.25, 1, 1, "trash"),
+	fs_helpers.player_inv(0.25, 3.5),
+})
+
+core.register_node(voidname, {
 	description = S("Trash Can"),
 	drawtype = "normal",
 	tiles = {
@@ -22,30 +32,16 @@ minetest.register_node(voidname, {
 		priority = 1, -- Lower than anything else
 	},
 	on_construct = function(pos)
-		local meta = minetest.get_meta(pos)
-		local size = "10.2,9"
-		local list_background = ""
-		if minetest.get_modpath("i3") or minetest.get_modpath("mcl_formspec") then
-			list_background = "style_type[box;colors=#666]box[4.5,2;1,1;]"
-		end
-		meta:set_string("formspec",
-			"formspec_version[2]" ..
-			"size["..size.."]"..
-			pipeworks.fs_helpers.get_prepends(size) ..
-			"item_image[0.5,0.5;1,1;pipeworks:trashcan]"..
-			"label[1.5,1;"..S("Trash Can").."]"..
-			list_background..
-			"list[context;trash;4.5,2;1,1;]"..
-			--"list[current_player;main;0,3;8,4;]" ..
-			pipeworks.fs_helpers.get_inv(4)..
-			"listring[context;trash]"..
-			"listring[current_player;main]"
-		)
+		local meta = core.get_meta(pos)
+		meta:set_string("formspec", formspec)
 		meta:set_string("infotext", S("Trash Can"))
 		meta:get_inventory():set_size("trash", 1)
 	end,
 	on_metadata_inventory_put = function(pos, listname, index, stack, player)
-		minetest.get_meta(pos):get_inventory():set_stack(listname, index, ItemStack(""))
+		core.get_meta(pos):get_inventory():set_stack(listname, index, ItemStack(""))
+	end,
+	_update_formspec = function(pos)
+		core.get_meta(pos):set_string("formspec", formspec)
 	end,
 })
 pipeworks.ui_cat_tube_list[#pipeworks.ui_cat_tube_list+1] = voidname
